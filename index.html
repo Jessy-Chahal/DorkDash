@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DorkDash — Google Dork Toolkit</title>
+<style>
+  :root {
+    --bg: #0a0b0d;
+    --panel: #121316;
+    --panel-2: #16181c;
+    --border: #24262b;
+    --border-soft: #1d1f23;
+    --text: #ececee;
+    --muted: #9a9ba1;
+    --dim: #62646b;
+    --accent: #5eead4;
+    --accent-dim: rgba(94, 234, 212, 0.12);
+    --accent-border: rgba(94, 234, 212, 0.35);
+    --radius: 14px;
+    --radius-sm: 10px;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  .hidden { display: none !important; }
+
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection { background: var(--accent-dim); }
+
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-thumb { background: #2a2c31; border-radius: 99px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  button { font: inherit; color: inherit; cursor: pointer; }
+  input { font: inherit; color: inherit; }
+  code { font-family: var(--mono); }
+
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* Header */
+  header.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: #04201b;
+    font-weight: 800;
+    font-size: 19px;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .brand p {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .counter {
+    font-size: 12px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+  .counter b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+  /* Mode toggle */
+  .modes {
+    display: inline-flex;
+    padding: 4px;
+    gap: 4px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--panel);
+    margin-bottom: 22px;
+  }
+
+  .modes button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 18px;
+    border-radius: 9px;
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: 0.15s;
+  }
+
+  .modes button:hover { color: var(--text); }
+
+  .modes button.active {
+    background: var(--accent);
+    color: #04201b;
+    font-weight: 600;
+  }
+
+  /* Search bar */
+  .bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .input {
+    display: flex;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0 12px;
+    transition: border-color 0.15s;
+  }
+  .input:focus-within { border-color: var(--accent-border); }
+  .input .pfx { color: var(--dim); font-family: var(--mono); font-size: 13px; margin-right: 6px; }
+  .input input { border: 0; background: transparent; outline: none; width: 100%; padding: 11px 0; font-size: 14px; }
+  .input input::placeholder { color: var(--dim); }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    padding: 11px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: #34373d; background: var(--panel-2); }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #04201b;
+    font-weight: 600;
+  }
+  .btn-primary:hover { filter: brightness(1.06); background: var(--accent); }
+
+  .btn-sm { padding: 7px 12px; font-size: 12.5px; }
+  .btn-ghost { background: transparent; }
+
+  /* Query preview */
+  .preview {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #0d0e10;
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    min-height: 46px;
+  }
+  .preview code {
+    flex: 1;
+    color: var(--accent);
+    font-size: 13px;
+    word-break: break-all;
+  }
+  .preview code.empty { color: var(--dim); }
+
+  /* Engine + controls row */
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+  }
+  .controls .label { font-size: 12.5px; color: var(--muted); }
+
+  .engines { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+  .engines button {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 99px;
+    font-size: 12.5px;
+    transition: 0.15s;
+  }
+  .engines button:hover { color: var(--text); }
+  .engines button.active {
+    color: var(--accent);
+    border-color: var(--accent-border);
+    background: var(--accent-dim);
+  }
+
+  /* Section heading */
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 16px;
+  }
+  .section-head h2 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.01em; }
+  .section-head .find {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 0 14px;
+    min-width: 240px;
+  }
+  .section-head .find:focus-within { border-color: var(--accent-border); }
+  .section-head .find input { border: 0; background: transparent; outline: none; width: 100%; padding: 8px 0; font-size: 13px; }
+  .section-head .find input::placeholder { color: var(--dim); }
+  .section-head .find svg { color: var(--dim); flex-shrink: 0; }
+
+  /* Category grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+    margin-bottom: 40px;
+  }
+
+  .card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    transition: 0.15s;
+  }
+  .card:hover {
+    border-color: #34373d;
+    transform: translateY(-2px);
+    background: var(--panel-2);
+  }
+  .card .swatch {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .card .meta { flex: 1; min-width: 0; }
+  .card .meta h3 { margin: 0; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .meta span { font-size: 11.5px; color: var(--dim); }
+  .card .arrow { color: var(--dim); font-size: 14px; transition: 0.15s; }
+  .card:hover .arrow { color: var(--accent); transform: translateX(2px); }
+
+  /* Global results */
+  .results {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--panel);
+    margin-bottom: 40px;
+    overflow: hidden;
+  }
+  .results .rhead { padding: 12px 16px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--border-soft); }
+  .row {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .row:last-child { border-bottom: 0; }
+  .row .rtop { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .row .tag { font-size: 10.5px; color: var(--muted); border: 1px solid var(--border); padding: 2px 8px; border-radius: 99px; }
+  .row .rlabel { font-size: 13px; font-weight: 600; }
+  .row code { display: block; color: var(--muted); font-size: 12.5px; word-break: break-all; margin-bottom: 10px; }
+  .row .ract { display: flex; gap: 6px; }
+
+  /* Builder */
+  .builder { border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); padding: 18px; margin-bottom: 40px; }
+  .builder h2 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+  .builder p { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); }
+  .ops { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .ops button { border: 1px solid var(--border); background: var(--panel-2); color: var(--accent); font-family: var(--mono); font-size: 12px; padding: 5px 10px; border-radius: 99px; transition: 0.15s; }
+  .ops button:hover { border-color: var(--accent-border); background: var(--accent-dim); }
+  .builder textarea {
+    width: 100%;
+    min-height: 70px;
+    resize: vertical;
+    background: #0d0e10;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 12px;
+    outline: none;
+  }
+  .builder textarea:focus { border-color: var(--accent-border); }
+  .builder .bact { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .examples { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--dim); align-items: center; }
+  .examples button { border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 11.5px; padding: 4px 10px; border-radius: 99px; transition: 0.15s; }
+  .examples button:hover { color: var(--text); border-color: #34373d; }
+
+  /* History */
+  .history { margin-bottom: 40px; }
+  .history-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .hitem { border: 1px solid var(--border-soft); border-radius: var(--radius-sm); padding: 12px 14px; background: var(--panel); }
+  .hitem .htop { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+  .hitem .hlabel { font-size: 12.5px; font-weight: 600; }
+  .hitem time { font-size: 11px; color: var(--dim); white-space: nowrap; }
+  .hitem code { display: block; color: var(--muted); font-size: 12px; word-break: break-all; margin-bottom: 8px; }
+  .hitem .hact { display: flex; gap: 6px; }
+
+  .empty { color: var(--dim); font-size: 13px; text-align: center; padding: 28px 12px; }
+
+  /* Footer */
+  footer { border-top: 1px solid var(--border-soft); padding-top: 20px; font-size: 12px; color: var(--dim); line-height: 1.6; }
+
+  /* Modal */
+  .overlay {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    display: grid; place-items: center;
+    padding: 20px;
+  }
+  .overlay.hidden { display: none; }
+  .modal {
+    width: min(720px, 100%);
+    max-height: 84vh;
+    display: flex; flex-direction: column;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    animation: pop 0.18s ease;
+  }
+  @keyframes pop { from { opacity: 0; transform: scale(0.98) translateY(8px); } }
+  .modal .mhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--border-soft); }
+  .modal .mhead h2 { margin: 0; font-size: 17px; }
+  .modal .mhead p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+  .xbtn { border: 1px solid var(--border); background: transparent; color: var(--muted); width: 34px; height: 34px; border-radius: 9px; font-size: 18px; line-height: 1; transition: 0.15s; }
+  .xbtn:hover { color: var(--text); border-color: #34373d; }
+  .mbody { overflow: auto; padding: 14px 20px 20px; display: grid; gap: 8px; }
+  .ditem { border: 1px solid var(--border-soft); border-radius: var(--radius-sm); padding: 14px; background: var(--panel-2); }
+  .ditem .dtop { display: flex; gap: 12px; align-items: flex-start; }
+  .ditem .num { font-family: var(--mono); color: var(--accent); font-size: 12px; padding-top: 2px; }
+  .ditem h4 { margin: 0 0 8px; font-size: 13.5px; font-weight: 600; }
+  .ditem code { display: block; color: var(--muted); font-size: 12.5px; word-break: break-all; background: #0d0e10; border: 1px solid var(--border-soft); border-radius: 8px; padding: 8px 10px; }
+  .ditem .dact { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+
+  /* Toast */
+  .toasts { position: fixed; bottom: 20px; right: 20px; z-index: 90; display: grid; gap: 8px; }
+  .toast {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 13px;
+    display: flex; align-items: center; gap: 8px;
+    opacity: 0; transform: translateX(16px);
+    transition: 0.25s;
+  }
+  .toast.show { opacity: 1; transform: translateX(0); }
+  .toast::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .toast.ok::before { background: var(--accent); }
+  .toast.warn::before { background: #fbbf24; }
+  .toast.err::before { background: #fb7185; }
+
+  @media (max-width: 620px) {
+    .wrap { padding: 28px 16px 60px; }
+    .bar { grid-template-columns: 1fr; }
+    .section-head { flex-direction: column; align-items: stretch; }
+    .section-head .find { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">D</div>
+      <div>
+        <h1>DorkDash</h1>
+        <p><span class="dot"></span> Passive recon toolkit</p>
+      </div>
+    </div>
+    <div class="counter">Queries run <b id="counter">0</b></div>
+  </header>
+
+  <div class="modes">
+    <button data-mode="sec" class="active">Pentest Recon</button>
+    <button data-mode="media">OSINT Discovery</button>
+  </div>
+
+  <div class="bar">
+    <div class="input" id="domain-wrap">
+      <span class="pfx">site:</span>
+      <input type="text" id="target" placeholder="example.com" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="input">
+      <input type="text" id="keyword" placeholder="keyword or topic…" autocomplete="off">
+    </div>
+    <button class="btn btn-primary" id="btn-exec">Execute</button>
+  </div>
+
+  <div class="preview">
+    <code id="query" class="empty">waiting for input…</code>
+    <button class="btn btn-sm btn-ghost" id="btn-copy">Copy</button>
+    <button class="btn btn-sm btn-ghost" id="btn-reset">Reset</button>
+  </div>
+
+  <div class="controls">
+    <span class="label">Engine</span>
+    <div class="engines" id="engines"></div>
+  </div>
+
+  <div class="section-head">
+    <h2>Categories</h2>
+    <div class="find">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="search" placeholder="Search all dorks…">
+    </div>
+  </div>
+
+  <div class="results hidden" id="results"></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="builder">
+    <h2>Custom dork builder</h2>
+    <p>Click operators to build a query, then execute.</p>
+    <div class="ops" id="ops"></div>
+    <textarea id="custom" placeholder='site:example.com filetype:pdf intitle:"confidential" -inurl:public'></textarea>
+    <div class="bact">
+      <button class="btn btn-primary" id="btn-custom">Execute custom</button>
+      <div class="examples">
+        <span>Try:</span>
+        <button data-ex='site:.edu filetype:pdf intitle:"confidential"'>Confidential PDFs</button>
+        <button data-ex='inurl:admin intitle:login'>Admin panels</button>
+        <button data-ex='filetype:sql intext:"password"'>SQL dumps</button>
+        <button data-ex='intext:"api_key" OR intext:"AKIA"'>API keys</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="history">
+    <div class="section-head">
+      <h2>Recent searches</h2>
+      <button class="btn btn-sm btn-ghost" id="btn-clear">Clear</button>
+    </div>
+    <ul class="history-list" id="history"></ul>
+  </div>
+
+  <footer>
+    For authorized testing and research only. DorkDash builds search queries and opens them in your browser —
+    nothing is sent anywhere. History &amp; counters live in your browser's localStorage.
+  </footer>
+</div>
+
+<div class="overlay hidden" id="overlay">
+  <div class="modal">
+    <div class="mhead">
+      <div>
+        <h2 id="m-title">Category</h2>
+        <p id="m-sub"></p>
+      </div>
+      <button class="xbtn" id="m-close">&times;</button>
+    </div>
+    <div class="mbody" id="m-body"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ============ DATA ============ */
+const dorksData = [
+  { type: "sec", category: "Attack Surface Mapping", color: "#34d399", items: [
+    { label: "Exposed login endpoints", dork: "inurl:login OR inurl:signin OR inurl:auth" },
+    { label: "Admin areas", dork: "inurl:admin OR inurl:dashboard" },
+    { label: "Public staging environments", dork: "inurl:staging OR inurl:preprod OR inurl:uat" },
+    { label: "Status pages", dork: 'intitle:"status page" OR inurl:status' },
+    { label: "Subdomain references", dork: 'intext:"api." OR intext:"dev."' },
+    { label: "Sitemap intelligence", dork: "inurl:sitemap.xml OR inurl:sitemap_index.xml" }
+  ]},
+  { type: "sec", category: "Exposed Documents", color: "#fb7185", items: [
+    { label: "PDF documents", dork: "filetype:pdf" },
+    { label: "Spreadsheets", dork: "filetype:xls OR filetype:xlsx OR filetype:csv" },
+    { label: "Word documents", dork: "filetype:doc OR filetype:docx" },
+    { label: "Presentations", dork: "filetype:ppt OR filetype:pptx" },
+    { label: "Text notes", dork: "filetype:txt OR filetype:md" },
+    { label: "Open directories", dork: 'intitle:"index of"' }
+  ]},
+  { type: "sec", category: "Cloud Storage Exposure", color: "#38bdf8", items: [
+    { label: "Amazon S3 references", dork: "inurl:s3.amazonaws.com" },
+    { label: "Azure Blob references", dork: "inurl:blob.core.windows.net" },
+    { label: "Google Cloud storage refs", dork: "inurl:storage.googleapis.com" },
+    { label: "Cloudfront buckets", dork: "inurl:cloudfront.net intext:bucket" },
+    { label: "Public object listings", dork: 'intitle:"index of" intext:"bucket"' },
+    { label: "Misconfigured storage", dork: 'intext:"s3:PutObject" filetype:json' }
+  ]},
+  { type: "sec", category: "Source Code Exposure", color: "#fbbf24", items: [
+    { label: "Git metadata", dork: "inurl:.git/config" },
+    { label: "Gitignore files", dork: "filename:.gitignore" },
+    { label: "Composer files", dork: "filename:composer.json" },
+    { label: "Package lock files", dork: "filename:package-lock.json OR filename:yarn.lock" },
+    { label: "Docker compose files", dork: "filename:docker-compose.yml" },
+    { label: "CI config files", dork: "filename:.github/workflows OR filename:.gitlab-ci.yml" }
+  ]},
+  { type: "sec", category: "Secrets & Tokens", color: "#fb923c", items: [
+    { label: "API key references", dork: 'intext:"api_key" OR intext:"client_secret"' },
+    { label: "Bearer tokens", dork: 'intext:"Bearer eyJ"' },
+    { label: "Access token leaks", dork: 'intext:"access_token"' },
+    { label: "Private key blocks", dork: 'intext:"BEGIN PRIVATE KEY"' },
+    { label: "AWS key patterns", dork: 'intext:"AKIA" OR intext:"aws_secret_access_key"' },
+    { label: "Webhook secrets", dork: 'intext:"webhook_secret"' }
+  ]},
+  { type: "sec", category: "Server Config Leaks", color: "#22d3ee", items: [
+    { label: "Environment files", dork: "filename:.env" },
+    { label: "INI and conf files", dork: "filetype:ini OR filetype:conf OR filetype:cnf" },
+    { label: "Nginx config snippets", dork: "filetype:conf intext:server_name" },
+    { label: "Apache virtual host files", dork: "filetype:conf intext:VirtualHost" },
+    { label: "YAML service configs", dork: "filetype:yml intext:apiVersion" },
+    { label: "Tomcat users files", dork: "filename:tomcat-users.xml" }
+  ]},
+  { type: "sec", category: "Logs & Debug Output", color: "#f43f5e", items: [
+    { label: "Application logs", dork: "filetype:log intext:error" },
+    { label: "Stack traces", dork: 'intext:"Exception in thread" OR intext:"Traceback"' },
+    { label: "SQL error traces", dork: 'intext:"SQL syntax" OR intext:"mysql_fetch"' },
+    { label: "Debug mode enabled", dork: 'intext:"APP_DEBUG=true"' },
+    { label: "Verbose API errors", dork: 'intext:"stack" intext:"message" filetype:json' },
+    { label: "Unhandled exception pages", dork: 'intitle:"Server Error" intext:"Exception"' }
+  ]},
+  { type: "sec", category: "Database Exposure", color: "#34d399", items: [
+    { label: "SQL dumps", dork: 'filetype:sql intext:"CREATE TABLE"' },
+    { label: "Database backups", dork: "filetype:bak OR filetype:dump" },
+    { label: "SQLite files", dork: "filetype:sqlite OR filetype:db" },
+    { label: "Mongo exports", dork: 'filetype:json intext:"_id" intext:"$date"' },
+    { label: "PostgreSQL dumps", dork: 'filetype:sql intext:"PostgreSQL database dump"' },
+    { label: "Redis dump files", dork: "filetype:rdb" }
+  ]},
+  { type: "sec", category: "Backup & Archive Discovery", color: "#ec4899", items: [
+    { label: "ZIP backups", dork: "filetype:zip (backup OR dump)" },
+    { label: "TAR archives", dork: "filetype:tar OR filetype:tar.gz backup" },
+    { label: "RAR archives", dork: "filetype:rar backup" },
+    { label: "Old copies", dork: "filetype:old OR filetype:orig OR filetype:swp" },
+    { label: "Site snapshots", dork: "inurl:backup OR inurl:old_site" },
+    { label: "Daily backup naming", dork: "intext:backup_202" }
+  ]},
+  { type: "sec", category: "Admin Panel Discovery", color: "#34d399", items: [
+    { label: "Common admin paths", dork: "inurl:admin OR inurl:administrator" },
+    { label: "CMS login portals", dork: "inurl:wp-login.php OR inurl:user/login" },
+    { label: "Control panel pages", dork: 'intitle:"Control Panel"' },
+    { label: "cPanel interfaces", dork: "inurl:cpanel OR intitle:cPanel" },
+    { label: "Plesk panels", dork: "intitle:Plesk" },
+    { label: "Dashboard URLs", dork: "inurl:/dashboard" }
+  ]},
+  { type: "sec", category: "API Reconnaissance", color: "#e879f9", items: [
+    { label: "Swagger UI", dork: "inurl:swagger OR inurl:api-docs" },
+    { label: "OpenAPI files", dork: 'filetype:json intext:"openapi"' },
+    { label: "GraphQL endpoints", dork: "inurl:graphql" },
+    { label: "REST endpoint lists", dork: 'intext:"/api/v1/"' },
+    { label: "API key docs", dork: 'intext:"x-api-key"' },
+    { label: "Postman collections", dork: 'filetype:json intext:"postman_collection"' }
+  ]},
+  { type: "sec", category: "Authentication Flows", color: "#38bdf8", items: [
+    { label: "Password reset pages", dork: "inurl:reset-password OR inurl:forgot-password" },
+    { label: "SSO pages", dork: "inurl:sso OR inurl:saml" },
+    { label: "OAuth callback URLs", dork: "inurl:oauth OR inurl:callback" },
+    { label: "MFA setup pages", dork: "inurl:mfa OR inurl:2fa" },
+    { label: "Session-related parameters", dork: "inurl:sessionid= OR inurl:token=" },
+    { label: "Auth debug pages", dork: 'intext:"auth debug"' }
+  ]},
+  { type: "sec", category: "Network Services", color: "#fbbf24", items: [
+    { label: "Exposed Elasticsearch", dork: 'intitle:"You Know, for Search"' },
+    { label: "Kibana dashboards", dork: "intitle:Kibana" },
+    { label: "Prometheus metrics", dork: "inurl:/metrics" },
+    { label: "Grafana login", dork: "intitle:Grafana inurl:login" },
+    { label: "Jenkins instances", dork: 'intitle:"Dashboard [Jenkins]"' },
+    { label: "RabbitMQ panel", dork: "intitle:RabbitMQ inurl:15672" }
+  ]},
+  { type: "sec", category: "IoT Exposure", color: "#f472b6", items: [
+    { label: "Webcam interfaces", dork: 'intitle:"IP Camera" OR inurl:/view/view.shtml' },
+    { label: "Router admin UIs", dork: 'intitle:"router login"' },
+    { label: "NAS portals", dork: 'intitle:"NAS" inurl:login' },
+    { label: "Smart building dashboards", dork: 'intext:"building management system"' },
+    { label: "Industrial HMI pages", dork: "intitle:HMI inurl:scada" },
+    { label: "NVR interfaces", dork: "intitle:NVR inurl:login" }
+  ]},
+  { type: "sec", category: "Container & Orchestration", color: "#22d3ee", items: [
+    { label: "Kubernetes dashboards", dork: 'intitle:"Kubernetes Dashboard"' },
+    { label: "Docker API references", dork: 'intext:"Docker API"' },
+    { label: "Helm charts", dork: 'filetype:yaml intext:"chart:"' },
+    { label: "Kube config files", dork: 'filename:config intext:"clusters:" intext:"users:"' },
+    { label: "Container registry configs", dork: 'intext:"registry" filetype:yml' },
+    { label: "Compose project files", dork: "filename:docker-compose" }
+  ]},
+  { type: "sec", category: "Threat Intelligence", color: "#fb923c", items: [
+    { label: "Incident reports", dork: 'filetype:pdf intext:"incident response"' },
+    { label: "Ransomware advisories", dork: "intext:ransomware filetype:pdf" },
+    { label: "IOC lists", dork: 'intext:"indicators of compromise" filetype:txt' },
+    { label: "Malware analysis reports", dork: 'intext:"malware analysis" filetype:pdf' },
+    { label: "Threat actor profiles", dork: 'intext:"threat actor"' },
+    { label: "CVE bulletins", dork: "intext:CVE-202" }
+  ]},
+  { type: "sec", category: "Vulnerability Research", color: "#a3e635", items: [
+    { label: "XSS parameter candidates", dork: "inurl:q= OR inurl:search= OR inurl:query=" },
+    { label: "Open redirect parameters", dork: "inurl:redirect= OR inurl:return= OR inurl:url=" },
+    { label: "LFI parameter patterns", dork: "inurl:file= OR inurl:path= OR inurl:include=" },
+    { label: "Upload forms", dork: "inurl:upload" },
+    { label: "Potential SSRF parameters", dork: "inurl:url= OR inurl:dest= OR inurl:feed=" },
+    { label: "Debug endpoints", dork: "inurl:debug OR inurl:console" }
+  ]},
+  { type: "sec", category: "Email & Contact Footprint", color: "#ec4899", items: [
+    { label: "Public email addresses", dork: 'intext:"@" "contact"' },
+    { label: "Contact pages", dork: "inurl:contact OR inurl:support" },
+    { label: "Phone number references", dork: 'intext:"+1" OR intext:"+44"' },
+    { label: "Help desk portals", dork: 'intitle:"Help Center" OR intitle:"Support"' },
+    { label: "Security contacts", dork: 'intext:"security@"' },
+    { label: "PGP key pages", dork: 'intext:"BEGIN PGP PUBLIC KEY BLOCK"' }
+  ]},
+  { type: "sec", category: "Supply Chain Visibility", color: "#22d3ee", items: [
+    { label: "Vendor portals", dork: "inurl:vendor OR inurl:supplier" },
+    { label: "Third-party integrations", dork: 'intext:"powered by"' },
+    { label: "Dependency manifests", dork: "filename:requirements.txt OR filename:pom.xml" },
+    { label: "SBOM files", dork: 'intext:"software bill of materials" OR filename:sbom' },
+    { label: "Partner login", dork: "inurl:partner login" },
+    { label: "External API docs", dork: 'intext:"integration guide" inurl:api' }
+  ]},
+  { type: "sec", category: "Brand Monitoring", color: "#fb923c", items: [
+    { label: "Brand mentions in leaks", dork: 'intext:"leaked" OR intext:"breach"' },
+    { label: "Clone login pages", dork: 'intitle:"sign in" intext:"secure account"' },
+    { label: "Typosquatting clues", dork: 'intext:"did you mean" OR intext:"similar domain"' },
+    { label: "Credential phishing pages", dork: 'intext:"verify your account"' },
+    { label: "Fake support pages", dork: 'intitle:"customer support" intext:"call now"' },
+    { label: "Brand + malware", dork: "intext:malware OR intext:trojan" }
+  ]},
+  { type: "sec", category: "Mobile App OSINT", color: "#38bdf8", items: [
+    { label: "APK references", dork: "filetype:apk" },
+    { label: "Android manifest leaks", dork: "filename:AndroidManifest.xml" },
+    { label: "iOS plist files", dork: "filetype:plist" },
+    { label: "Firebase config clues", dork: 'intext:"firebaseio.com"' },
+    { label: "Mobile API endpoints", dork: 'intext:"/mobile/api/"' },
+    { label: "App deep link docs", dork: 'intext:"deeplink" OR intext:"universal link"' }
+  ]},
+  { type: "sec", category: "Compliance & Audit Artifacts", color: "#34d399", items: [
+    { label: "Security policy documents", dork: 'filetype:pdf intext:"information security policy"' },
+    { label: "Penetration test reports", dork: 'filetype:pdf intext:"penetration test"' },
+    { label: "SOC audit references", dork: 'intext:"SOC 2" filetype:pdf' },
+    { label: "ISO 27001 docs", dork: 'intext:"ISO 27001" filetype:pdf' },
+    { label: "Risk assessment templates", dork: 'intext:"risk assessment" filetype:xls' },
+    { label: "Business continuity plans", dork: 'intext:"business continuity" filetype:pdf' }
+  ]},
+  { type: "sec", category: "Darkweb & Leak Watch", color: "#a78bfa", items: [
+    { label: "Credential paste references", dork: 'intext:"paste" intext:"username" intext:"password"' },
+    { label: "Forum dump mentions", dork: 'intext:"database dump"' },
+    { label: "Compromised account notices", dork: 'intext:"compromised account"' },
+    { label: "Leak tracker posts", dork: 'intext:"data leak"' },
+    { label: "Stolen data sale mentions", dork: 'intext:"selling database"' },
+    { label: "Victim disclosure pages", dork: 'intext:"public disclosure" breach' }
+  ]},
+  { type: "sec", category: "People & Organization OSINT", color: "#fb7185", items: [
+    { label: "Org chart files", dork: 'filetype:pdf intext:"organizational chart"' },
+    { label: "Employee directories", dork: "filetype:xls intext:employee directory" },
+    { label: "Job postings", dork: "inurl:careers OR inurl:jobs" },
+    { label: "Team pages", dork: "inurl:team OR inurl:about-us" },
+    { label: "Press kit", dork: "inurl:press OR inurl:media-kit" },
+    { label: "Leadership profiles", dork: 'intext:"Chief Information Security Officer"' }
+  ]},
+  { type: "sec", category: "Burp Suite & Proxies", color: "#22d3ee", items: [
+    { label: "Burp Collaborator DNS logs", dork: "intext:burpcollaborator OR inurl:burp.oast" },
+    { label: "Exposed proxy logs", dork: "filetype:log intext:proxy" },
+    { label: "Request/response dumps", dork: "filetype:txt intext:HTTP/1.1" },
+    { label: "BurpSuite state files", dork: "filename:.burp filename:state" },
+    { label: "Mitmproxy captures", dork: "filetype:mitm" },
+    { label: "Charles proxy sessions", dork: "filename:.chls" }
+  ]},
+  { type: "sec", category: "Nessus & Vulnerability Scans", color: "#fbbf24", items: [
+    { label: "Nessus reports", dork: "filetype:nessus OR filetype:pdf intext:Nessus" },
+    { label: "Qualys scan exports", dork: "filetype:csv intext:Qualys" },
+    { label: "OpenVAS results", dork: "filetype:xml intext:openvas" },
+    { label: "Rapid7 InsightVM exports", dork: "filetype:csv intext:InsightVM" },
+    { label: "Vulnerability summaries", dork: 'filetype:pdf "vulnerability assessment"' },
+    { label: "Scan snapshots", dork: "intext:CVSS score filetype:txt" }
+  ]},
+  { type: "sec", category: "Werkzeug & Flask Debug", color: "#818cf8", items: [
+    { label: "Werkzeug debuggers", dork: 'intitle:"Werkzeug" inurl:debugger' },
+    { label: "Flask debug errors", dork: 'intitle:"ValueError" intext:Flask' },
+    { label: "Python stack traces", dork: 'intext:"Traceback" intext:"File"' },
+    { label: "Django debug pages", dork: 'intitle:"Page not found" intext:Django' },
+    { label: "Interactive console access", dork: "inurl:console" },
+    { label: "Python REPL exposed", dork: 'intext:">>>" intext:Python' }
+  ]},
+  { type: "sec", category: "JIRA & Project Management", color: "#ec4899", items: [
+    { label: "JIRA instances", dork: "inurl:jira OR inurl:browse/PROJ" },
+    { label: "Confluence wikis", dork: "inurl:confluence OR inurl:wiki" },
+    { label: "Kanboard portals", dork: "inurl:kanboard" },
+    { label: "Asana project pages", dork: "inurl:app.asana.com" },
+    { label: "GitLab issues", dork: "inurl:gitlab.com/*/issues" },
+    { label: "GitHub projects", dork: "inurl:github.com/*/projects" }
+  ]},
+  { type: "sec", category: "Slack & Chat Leaks", color: "#2dd4bf", items: [
+    { label: "Slack workspace hints", dork: 'intext:"slack.com" OR intext:"slackapi.com"' },
+    { label: "Slack tokens", dork: 'intext:"xoxb-" OR intext:"xoxp-"' },
+    { label: "Discord webhooks", dork: 'intext:"discordapp.com/api/webhooks"' },
+    { label: "Telegram bot tokens", dork: 'intext:"bot" intext:"telegram"' },
+    { label: "Mattermost instances", dork: "inurl:mattermost" },
+    { label: "Rocket.Chat servers", dork: "inurl:rocket.chat" }
+  ]},
+  { type: "sec", category: "Footholds & Upload Points", color: "#ef4444", items: [
+    { label: "File upload forms", dork: "inurl:upload OR intext:\"enctype=multipart/form-data\"" },
+    { label: "ASPX upload handlers", dork: "inurl:upload.aspx OR inurl:fileupload" },
+    { label: "PHP upload scripts", dork: "inurl:upload.php OR inurl:uploader.php" },
+    { label: "Web shell filenames", dork: "inurl:shell.php OR inurl:c99.php OR inurl:r57.php" },
+    { label: "Unrestricted upload dirs", dork: 'intitle:"index of" uploads' },
+    { label: "Image upload endpoints", dork: "inurl:image-upload OR inurl:file-upload" }
+  ]},
+  { type: "sec", category: "Web Server Fingerprinting", color: "#64748b", items: [
+    { label: "Apache test pages", dork: 'intitle:"Apache HTTP Server" intitle:"Test Page"' },
+    { label: "Nginx welcome page", dork: 'intitle:"Welcome to nginx!"' },
+    { label: "IIS default pages", dork: 'intitle:"IIS Windows Server"' },
+    { label: "Tomcat manager", dork: 'inurl:/manager/html OR intitle:"Tomcat Manager"' },
+    { label: "Server status pages", dork: "inurl:server-status OR inurl:server-info" },
+    { label: "PHP info pages", dork: "inurl:phpinfo.php OR intitle:phpinfo()" }
+  ]},
+  { type: "sec", category: "CMS & Framework Detection", color: "#8b5cf6", items: [
+    { label: "WordPress installs", dork: "inurl:wp-content OR inurl:wp-includes" },
+    { label: "Drupal sites", dork: "inurl:sites/default OR inurl:drupal" },
+    { label: "Joomla installs", dork: "inurl:com_content OR inurl:joomla" },
+    { label: "Laravel apps", dork: 'intext:"Powered by Laravel" OR inurl:laravel' },
+    { label: "ASP.NET apps", dork: "inurl:__VIEWSTATE OR inurl:WebResource.axd" },
+    { label: "SharePoint portals", dork: "inurl:/_layouts OR inurl:sharepoint" }
+  ]},
+  { type: "sec", category: "Database Admin Tools", color: "#14b8a6", items: [
+    { label: "phpMyAdmin panels", dork: "inurl:phpmyadmin OR intitle:phpMyAdmin" },
+    { label: "Adminer interfaces", dork: "inurl:adminer.php OR intitle:Adminer" },
+    { label: "pgAdmin portals", dork: "inurl:pgadmin OR intitle:pgAdmin" },
+    { label: "Mongo Express UI", dork: 'inurl:mongo-express OR intitle:"Mongo Express"' },
+    { label: "Redis commander", dork: "inurl:redis-commander" },
+    { label: "Database console URLs", dork: "inurl:dbconsole OR inurl:sqlmanager" }
+  ]},
+  { type: "sec", category: "VPN & Remote Access", color: "#6366f1", items: [
+    { label: "Citrix gateways", dork: 'inurl:vpn OR inurl:citrix OR intitle:"Citrix Gateway"' },
+    { label: "Pulse Secure VPN", dork: 'inurl:/dana-na/ OR intitle:"Pulse Connect Secure"' },
+    { label: "FortiGate portals", dork: "inurl:remote/login OR intitle:FortiGate" },
+    { label: "GlobalProtect VPN", dork: "inurl:global-protect OR inurl:sslvpn" },
+    { label: "Remote desktop web", dork: "inurl:remoteapp OR inurl:rdweb" },
+    { label: "OpenVPN admin", dork: 'inurl:openvpn OR intitle:"OpenVPN Admin"' }
+  ]},
+  { type: "sec", category: "WordPress Attack Surface", color: "#21759b", items: [
+    { label: "WP debug logs", dork: "filetype:log debug.log OR inurl:wp-content/debug.log" },
+    { label: "WP backup plugins", dork: "inurl:wp-content/backups OR inurl:updraft" },
+    { label: "WP config backups", dork: "filename:wp-config.php.bak OR filename:wp-config.old" },
+    { label: "WP user enumeration", dork: "inurl:author= OR inurl:?author=" },
+    { label: "WP plugin directories", dork: 'intitle:"index of" wp-content/plugins' },
+    { label: "WP XML-RPC enabled", dork: "inurl:xmlrpc.php" }
+  ]},
+  { type: "sec", category: "E-commerce Exposure", color: "#f59e0b", items: [
+    { label: "Shopping cart endpoints", dork: "inurl:cart OR inurl:checkout OR inurl:basket" },
+    { label: "Payment gateway configs", dork: 'intext:"stripe" filetype:env OR intext:"paypal" filetype:json' },
+    { label: "Customer data exports", dork: 'filetype:csv intext:"customer" intext:"email"' },
+    { label: "Order confirmation leaks", dork: 'intext:"order confirmation" filetype:pdf' },
+    { label: "Invoice PDFs", dork: 'filetype:pdf intext:"invoice" intext:"total"' },
+    { label: "WooCommerce traces", dork: "inurl:woocommerce OR inurl:wc-api" }
+  ]},
+  { type: "sec", category: "Subdomain & Certificate Intel", color: "#06b6d4", items: [
+    { label: "Dev/staging subdomains", dork: "inurl:dev. OR inurl:staging. OR inurl:test." },
+    { label: "API subdomain hints", dork: "inurl:api. OR site:api." },
+    { label: "Internal hostname leaks", dork: 'intext:".local" OR intext:".internal"' },
+    { label: "SSL certificate files", dork: "filetype:pem OR filetype:crt OR filetype:cer" },
+    { label: "Private key files", dork: "filetype:key OR filetype:pem intext:BEGIN" },
+    { label: "Robots.txt sitemaps", dork: "inurl:robots.txt OR inurl:sitemap.xml" }
+  ]},
+  { type: "sec", category: "Network & CVE Data", color: "#dc2626", items: [
+    { label: "Recent CVE references", dork: "intext:CVE-2024 OR intext:CVE-2025 OR intext:CVE-2026" },
+    { label: "Proof-of-concept exploits", dork: 'intext:"proof of concept" filetype:txt OR filetype:py' },
+    { label: "Nmap scan outputs", dork: 'filetype:xml intext:nmap OR intext:"Nmap scan report"' },
+    { label: "Masscan results", dork: 'intext:"masscan" filetype:txt' },
+    { label: "Open port listings", dork: 'filetype:txt intext:"open ports"' },
+    { label: "Security advisory PDFs", dork: 'filetype:pdf intext:"security advisory"' }
+  ]},
+  { type: "sec", category: "Default Credentials & Auth", color: "#a855f7", items: [
+    { label: "Default password docs", dork: 'intext:"default password" OR intext:"default credentials"' },
+    { label: "HTpasswd files", dork: "filetype:htpasswd OR inurl:.htpasswd" },
+    { label: "LDAP bind configs", dork: 'intext:"bind_dn" OR intext:"ldap://"' },
+    { label: "Basic auth leaks", dork: 'intext:"Authorization: Basic"' },
+    { label: "SAML metadata files", dork: "filetype:xml intext:EntityDescriptor" },
+    { label: "OAuth client configs", dork: 'intext:"client_id" intext:"client_secret" filetype:json' }
+  ]},
+  { type: "media", category: "General Web File Finder", color: "#34d399", items: [
+    { label: "Open file indexes", dork: 'intitle:"index of"' },
+    { label: "PDF files", dork: "filetype:pdf" },
+    { label: "Documents (DOC)", dork: "filetype:doc OR filetype:docx" },
+    { label: "Spreadsheets", dork: "filetype:xls OR filetype:xlsx" },
+    { label: "Presentations", dork: "filetype:ppt OR filetype:pptx" },
+    { label: "Compressed archives", dork: "filetype:zip OR filetype:rar" }
+  ]},
+  { type: "media", category: "Movies & TV Series", color: "#ec4899", items: [
+    { label: "HD Movies & Series (720p/1080p)", dork: 'intitle:"index of" (mkv|mp4) (1080p|720p) -html -htm' },
+    { label: "Recent releases (2024-2026)", dork: 'intitle:"index of" mp4 (2024|2025|2026) -html' },
+    { label: "4K Ultra HD content", dork: 'intitle:"index of" (mkv|mp4) (2160p|4K|UHD) -html' },
+    { label: "TV Series (Seasons/Episodes)", dork: 'intitle:"index of" ("S01"|E01|Season) (mkv|mp4) -html' },
+    { label: "Netflix originals", dork: 'intitle:"index of" netflix (mkv|mp4) -html -login' },
+    { label: "Marvel & DC movies", dork: 'intitle:"index of" (marvel|dc) (mkv|mp4) -html' },
+    { label: "Anime series & movies", dork: 'intitle:"index of" anime (mkv|mp4) -html' }
+  ]},
+  { type: "media", category: "Academic Research", color: "#fb7185", items: [
+    { label: "Scholarly PDFs", dork: "filetype:pdf (abstract OR references)" },
+    { label: "Thesis documents", dork: "filetype:pdf (thesis OR dissertation)" },
+    { label: "Lecture notes", dork: 'filetype:pdf "lecture notes"' },
+    { label: "Open textbooks", dork: 'filetype:pdf "open textbook"' },
+    { label: "University repositories", dork: "site:.edu inurl:repository" },
+    { label: "Research datasets", dork: 'filetype:csv OR filetype:xlsx "dataset"' }
+  ]},
+  { type: "media", category: "Journalism & News Archive", color: "#38bdf8", items: [
+    { label: "Press releases", dork: "inurl:press-release OR inurl:newsroom" },
+    { label: "News archive pages", dork: "inurl:archive site:news" },
+    { label: "Official statements", dork: 'filetype:pdf "official statement"' },
+    { label: "Media kits", dork: "inurl:media-kit OR inurl:press-kit" },
+    { label: "Interview transcripts", dork: 'filetype:pdf "interview transcript"' },
+    { label: "Fact-check resources", dork: "inurl:fact-check" }
+  ]},
+  { type: "media", category: "Public Records", color: "#fbbf24", items: [
+    { label: "Government PDFs", dork: "site:.gov filetype:pdf" },
+    { label: "Public procurement docs", dork: 'filetype:pdf "request for proposal"' },
+    { label: "Budget reports", dork: 'filetype:pdf "annual budget"' },
+    { label: "Public notices", dork: "inurl:public-notice" },
+    { label: "Regulation documents", dork: "filetype:pdf regulation" },
+    { label: "Court record indexes", dork: "inurl:court records" }
+  ]},
+  { type: "media", category: "People Search", color: "#fb923c", items: [
+    { label: "Professional profiles", dork: "site:linkedin.com/in" },
+    { label: "Personal pages", dork: "inurl:about-me OR inurl:portfolio" },
+    { label: "Interview bios", dork: 'intext:"bio" intext:"speaker"' },
+    { label: "Conference attendee lists", dork: 'filetype:pdf "attendee list"' },
+    { label: "Alumni directories", dork: "inurl:alumni directory" },
+    { label: "Contact pages", dork: "inurl:contact" }
+  ]},
+  { type: "media", category: "Company Intelligence", color: "#22d3ee", items: [
+    { label: "Annual reports", dork: 'filetype:pdf "annual report"' },
+    { label: "Investor presentations", dork: 'filetype:ppt OR filetype:pdf "investor presentation"' },
+    { label: "Org structure docs", dork: 'filetype:pdf "organizational structure"' },
+    { label: "Vendor list clues", dork: 'filetype:xls "vendor"' },
+    { label: "Policy handbooks", dork: 'filetype:pdf "employee handbook"' },
+    { label: "Compliance statements", dork: 'filetype:pdf "code of conduct"' }
+  ]},
+  { type: "media", category: "Social Media Discovery", color: "#f43f5e", items: [
+    { label: "X / Twitter profiles", dork: "site:x.com OR site:twitter.com" },
+    { label: "Instagram profiles", dork: "site:instagram.com" },
+    { label: "YouTube channels", dork: "site:youtube.com/channel" },
+    { label: "Reddit communities", dork: "site:reddit.com/r" },
+    { label: "TikTok profiles", dork: "site:tiktok.com/@" },
+    { label: "Mastodon handles", dork: 'intext:"@" inurl:mastodon' }
+  ]},
+  { type: "media", category: "Code & Open Projects", color: "#34d399", items: [
+    { label: "GitHub repos", dork: "site:github.com" },
+    { label: "GitLab projects", dork: "site:gitlab.com" },
+    { label: "Public gists", dork: "site:gist.github.com" },
+    { label: "Open source docs", dork: 'filetype:md "contributing"' },
+    { label: "Changelog files", dork: "filename:CHANGELOG.md" },
+    { label: "Roadmaps", dork: 'intext:"project roadmap"' }
+  ]},
+  { type: "media", category: "Image & Visual OSINT", color: "#ec4899", items: [
+    { label: "Satellite map resources", dork: 'intext:"satellite imagery"' },
+    { label: "Infographics", dork: 'filetype:png OR filetype:svg "infographic"' },
+    { label: "Architectural plans", dork: 'filetype:pdf "floor plan"' },
+    { label: "Public event galleries", dork: 'inurl:gallery "event"' },
+    { label: "Brand assets", dork: "inurl:brand-guidelines filetype:pdf" },
+    { label: "Design mockups", dork: "filetype:psd OR filetype:ai" }
+  ]},
+  { type: "media", category: "Maps & Geolocation", color: "#34d399", items: [
+    { label: "Open map datasets", dork: "filetype:geojson OR filetype:kml" },
+    { label: "GIS documents", dork: 'filetype:pdf "GIS"' },
+    { label: "Transportation maps", dork: 'filetype:pdf "route map"' },
+    { label: "Zoning maps", dork: 'filetype:pdf "zoning map"' },
+    { label: "Cadastral records", dork: 'intext:"cadastral" filetype:pdf' },
+    { label: "Topographic resources", dork: "filetype:pdf topographic map" }
+  ]},
+  { type: "media", category: "Legal & Policy Docs", color: "#e879f9", items: [
+    { label: "Terms and conditions", dork: "inurl:terms OR inurl:tos" },
+    { label: "Privacy policies", dork: "inurl:privacy-policy" },
+    { label: "Licensing agreements", dork: "filetype:pdf license agreement" },
+    { label: "Open data licenses", dork: 'intext:"Creative Commons"' },
+    { label: "Contract templates", dork: "filetype:doc OR filetype:pdf contract template" },
+    { label: "Regulatory guidance", dork: 'filetype:pdf "regulatory guidance"' }
+  ]},
+  { type: "media", category: "Cybersecurity Learning", color: "#38bdf8", items: [
+    { label: "CTF writeups", dork: 'intext:"CTF writeup"' },
+    { label: "Blue team playbooks", dork: 'filetype:pdf "incident response playbook"' },
+    { label: "SOC runbooks", dork: 'intext:"SOC runbook"' },
+    { label: "Security checklists", dork: 'filetype:pdf "security checklist"' },
+    { label: "Training labs", dork: 'inurl:lab "cybersecurity"' },
+    { label: "Awareness material", dork: 'filetype:ppt "security awareness"' }
+  ]},
+  { type: "media", category: "Finance & Procurement", color: "#fbbf24", items: [
+    { label: "Financial statements", dork: 'filetype:pdf "financial statement"' },
+    { label: "Tender documents", dork: "filetype:pdf tender" },
+    { label: "Invoice templates", dork: "filetype:xls invoice template" },
+    { label: "Grant opportunities", dork: 'intext:"grant application"' },
+    { label: "Tax guides", dork: "filetype:pdf tax guide" },
+    { label: "Procurement policies", dork: "filetype:pdf procurement policy" }
+  ]},
+  { type: "media", category: "Health & Public Data", color: "#f472b6", items: [
+    { label: "Health bulletins", dork: 'filetype:pdf "health bulletin"' },
+    { label: "Epidemiology reports", dork: 'filetype:pdf "epidemiological report"' },
+    { label: "Medical guideline docs", dork: 'filetype:pdf "clinical guideline"' },
+    { label: "Hospital annual reports", dork: 'filetype:pdf "hospital annual report"' },
+    { label: "Public health datasets", dork: 'filetype:csv "public health"' },
+    { label: "Vaccination resources", dork: "filetype:pdf vaccination" }
+  ]},
+  { type: "media", category: "Travel & Transport Intel", color: "#22d3ee", items: [
+    { label: "Airport advisories", dork: "filetype:pdf airport advisory" },
+    { label: "Port authority notices", dork: 'intext:"port authority" filetype:pdf' },
+    { label: "Timetable documents", dork: "filetype:pdf timetable" },
+    { label: "Transit plans", dork: 'filetype:pdf "transportation plan"' },
+    { label: "Tourism open data", dork: "filetype:csv tourism" },
+    { label: "Travel warnings", dork: 'intext:"travel advisory"' }
+  ]},
+  { type: "media", category: "Environment & Climate", color: "#fb923c", items: [
+    { label: "Climate reports", dork: 'filetype:pdf "climate report"' },
+    { label: "Sustainability plans", dork: "filetype:pdf sustainability plan" },
+    { label: "Environmental impact studies", dork: 'filetype:pdf "environmental impact assessment"' },
+    { label: "Air quality data", dork: 'filetype:csv "air quality"' },
+    { label: "Water quality reports", dork: 'filetype:pdf "water quality"' },
+    { label: "Carbon disclosures", dork: 'filetype:pdf "carbon disclosure"' }
+  ]},
+  { type: "media", category: "Education Resources", color: "#a3e635", items: [
+    { label: "Classroom materials", dork: 'filetype:pdf "lesson plan"' },
+    { label: "Open courseware", dork: "inurl:open-courseware" },
+    { label: "Exam guides", dork: "filetype:pdf exam guide" },
+    { label: "Curriculum outlines", dork: "filetype:pdf curriculum" },
+    { label: "Teacher handbooks", dork: "filetype:pdf teacher handbook" },
+    { label: "Student projects", dork: "filetype:ppt student project" }
+  ]},
+  { type: "media", category: "Books & Libraries", color: "#ec4899", items: [
+    { label: "Open library catalogs", dork: "inurl:opac OR inurl:library catalog" },
+    { label: "Digitized books", dork: 'filetype:pdf "digitized by"' },
+    { label: "Book metadata files", dork: 'filetype:xml "dc:title"' },
+    { label: "Reading lists", dork: 'filetype:pdf "reading list"' },
+    { label: "Bibliographies", dork: "filetype:pdf bibliography" },
+    { label: "Literary archives", dork: 'inurl:archive "literature"' }
+  ]},
+  { type: "media", category: "Podcasts & Audio", color: "#2dd4bf", items: [
+    { label: "Podcast RSS feeds", dork: "inurl:podcast filetype:xml" },
+    { label: "Audio transcripts", dork: 'filetype:txt OR filetype:pdf "transcript"' },
+    { label: "Interview audio files", dork: "filetype:mp3 interview" },
+    { label: "Conference recordings", dork: "filetype:mp3 OR filetype:wav conference" },
+    { label: "Public radio archives", dork: "inurl:radio archive" },
+    { label: "Speech datasets", dork: "filetype:csv speech dataset" }
+  ]},
+  { type: "media", category: "Video Learning", color: "#fb923c", items: [
+    { label: "Recorded webinars", dork: "intext:webinar filetype:mp4" },
+    { label: "Training recordings", dork: "intext:training video" },
+    { label: "Conference talks", dork: 'intext:"conference talk"' },
+    { label: "Tutorial playlists", dork: "site:youtube.com playlist tutorial" },
+    { label: "Video transcripts", dork: 'filetype:pdf "video transcript"' },
+    { label: "Lecture videos", dork: 'intext:"lecture" filetype:mp4' }
+  ]},
+  { type: "media", category: "Open Data Portals", color: "#38bdf8", items: [
+    { label: "CSV datasets", dork: "filetype:csv dataset" },
+    { label: "JSON datasets", dork: "filetype:json dataset" },
+    { label: "Data catalog pages", dork: "inurl:data-catalog" },
+    { label: "CKAN portals", dork: "inurl:dataset site:ckan" },
+    { label: "Government open data", dork: "site:.gov inurl:opendata" },
+    { label: "Data dictionaries", dork: 'filetype:pdf "data dictionary"' }
+  ]},
+  { type: "media", category: "Communities & Forums", color: "#34d399", items: [
+    { label: "Niche discussion boards", dork: "inurl:forum" },
+    { label: "Q&A communities", dork: "inurl:questions OR inurl:answers" },
+    { label: "Technical communities", dork: 'intext:"community forum"' },
+    { label: "Local community pages", dork: "inurl:community" },
+    { label: "Archived discussions", dork: "inurl:archive forum" },
+    { label: "Announcements boards", dork: "inurl:announcements" }
+  ]},
+  { type: "media", category: "NGO & Humanitarian", color: "#fb7185", items: [
+    { label: "NGO reports", dork: 'filetype:pdf "annual report" NGO' },
+    { label: "Humanitarian assessments", dork: "filetype:pdf humanitarian assessment" },
+    { label: "Aid program docs", dork: 'filetype:pdf "aid program"' },
+    { label: "Grant impact reports", dork: "filetype:pdf impact report" },
+    { label: "Field situation updates", dork: 'filetype:pdf "situation report"' },
+    { label: "Community project briefs", dork: "filetype:pdf project brief" }
+  ]},
+  { type: "media", category: "Design & Brand Assets", color: "#22d3ee", items: [
+    { label: "Brand guidelines", dork: 'filetype:pdf "brand guidelines"' },
+    { label: "Logo packs", dork: "filetype:svg OR filetype:ai logo" },
+    { label: "Presentation templates", dork: "filetype:ppt template" },
+    { label: "Icon sets", dork: "filetype:zip icons" },
+    { label: "Style guide docs", dork: 'filetype:pdf "style guide"' },
+    { label: "Design systems", dork: 'intext:"design system"' }
+  ]},
+  { type: "media", category: "Career & Recruitment", color: "#a78bfa", items: [
+    { label: "Job descriptions", dork: 'filetype:pdf "job description"' },
+    { label: "Recruitment portals", dork: "inurl:careers" },
+    { label: "Internship listings", dork: "intext:internship" },
+    { label: "Hiring reports", dork: 'filetype:pdf "hiring report"' },
+    { label: "Talent directories", dork: 'intext:"talent directory"' },
+    { label: "Remote work policies", dork: 'filetype:pdf "remote work policy"' }
+  ]},
+  { type: "media", category: "Domain & DNS Intel", color: "#6366f1", items: [
+    { label: "WHOIS lookup pages", dork: "inurl:whois OR intitle:WHOIS" },
+    { label: "DNS record dumps", dork: "filetype:txt intext:DNS OR filetype:csv intext:dns" },
+    { label: "Subdomain lists", dork: 'filetype:txt intext:"subdomain"' },
+    { label: "Certificate files", dork: "filetype:pem OR filetype:crt OR filetype:cer" },
+    { label: "Zone file references", dork: 'intext:"$ORIGIN" OR filetype:zone' },
+    { label: "Passive DNS mentions", dork: 'intext:"passive dns" OR intext:"dns history"' }
+  ]},
+  { type: "media", category: "Breach & Paste Intel", color: "#ef4444", items: [
+    { label: "Paste site references", dork: "site:pastebin.com OR site:ghostbin.com" },
+    { label: "Database leak mentions", dork: 'intext:"database leak" OR intext:"data breach"' },
+    { label: "Combo list references", dork: 'intext:"combo list" OR intext:"email:pass"' },
+    { label: "HIBP references", dork: 'intext:"have i been pwned" OR intext:"hibp"' },
+    { label: "Credential dump files", dork: 'filetype:txt intext:"password" intext:"username"' },
+    { label: "Ransom leak mentions", dork: 'intext:"leak site" OR intext:"ransom leak"' }
+  ]},
+  { type: "media", category: "Geospatial & Satellite", color: "#10b981", items: [
+    { label: "Google Earth KML", dork: "filetype:kml OR filetype:kmz" },
+    { label: "OpenStreetMap exports", dork: 'intext:"openstreetmap" filetype:xml' },
+    { label: "Drone imagery references", dork: 'intext:"drone imagery" OR intext:"aerial survey"' },
+    { label: "Coordinate datasets", dork: 'filetype:csv intext:"latitude" intext:"longitude"' },
+    { label: "Property boundary maps", dork: 'filetype:pdf intext:"parcel map"' },
+    { label: "Street view archives", dork: 'intext:"street view" OR inurl:streetview' }
+  ]},
+  { type: "media", category: "Email & Username OSINT", color: "#f97316", items: [
+    { label: "Email address lists", dork: 'filetype:csv intext:"@" intext:"email"' },
+    { label: "Mailing list archives", dork: "inurl:mailman OR inurl:listserv" },
+    { label: "Username wordlists", dork: 'filetype:txt intext:"username list"' },
+    { label: "Gravatar profiles", dork: "site:gravatar.com" },
+    { label: "Email signature blocks", dork: 'intext:"Sent from my iPhone" OR intext:"Confidentiality Notice"' },
+    { label: "Newsletter subscriber leaks", dork: 'filetype:csv intext:"subscriber" intext:"email"' }
+  ]}
+];
+
+const MODES = {
+  sec:   { label: "Pentest Recon",    sub: "Attack surface & security testing" },
+  media: { label: "OSINT Discovery", sub: "Public data & open-source research" }
+};
+
+/* ============ ENGINES ============ */
+const ENGINES = {
+  google: { name: "Google", url: q => "https://www.google.com/search?q=" + encodeURIComponent(q) },
+  bing:   { name: "Bing",   url: q => "https://www.bing.com/search?q=" + encodeURIComponent(q) },
+  ddg:    { name: "DuckDuckGo", url: q => "https://duckduckgo.com/?q=" + encodeURIComponent(q) },
+  github: { name: "GitHub", url: q => "https://github.com/search?q=" + encodeURIComponent(q) + "&type=code" },
+  shodan: { name: "Shodan", url: q => "https://www.shodan.io/search?query=" + encodeURIComponent(q) }
+};
+
+/* ============ STATE ============ */
+const LS = {
+  count: "dorkdash_count",
+  history: "dorkdash_history",
+  target: "dorkdash_target"
+};
+const state = { mode: "sec", engine: "google" };
+
+const $ = id => document.getElementById(id);
+const els = {};
+
+/* ============ INIT ============ */
+document.addEventListener("DOMContentLoaded", () => {
+  ["target","keyword","query","counter","engines","grid","results","search",
+   "ops","custom","history","overlay","m-title","m-sub","m-body","m-close",
+   "btn-exec","btn-copy","btn-reset","btn-custom","btn-clear","toasts","domain-wrap"]
+    .forEach(id => els[id] = $(id));
+
+  els.target.value = localStorage.getItem(LS.target) || "";
+  renderEngines();
+  renderGrid();
+  renderHistory();
+  refreshCounter();
+  bind();
+  updateMode();
+});
+
+function bind() {
+  document.querySelectorAll("[data-mode]").forEach(b =>
+    b.addEventListener("click", () => setMode(b.dataset.mode)));
+
+  els.target.addEventListener("input", () => localStorage.setItem(LS.target, cleanDomain()));
+  els.target.addEventListener("keydown", e => e.key === "Enter" && runBasic());
+  els.keyword.addEventListener("keydown", e => e.key === "Enter" && runBasic());
+  els.custom.addEventListener("keydown", e => e.key === "Enter" && (e.preventDefault(), runCustom()));
+
+  els["btn-exec"].addEventListener("click", runBasic);
+  els["btn-copy"].addEventListener("click", copyCurrent);
+  els["btn-reset"].addEventListener("click", reset);
+  els["btn-custom"].addEventListener("click", runCustom);
+  els["btn-clear"].addEventListener("click", () => {
+    localStorage.removeItem(LS.history); renderHistory(); toast("History cleared");
+  });
+
+  els.search.addEventListener("input", e => renderResults(e.target.value.trim()));
+
+  ["site:","filetype:","inurl:","intitle:","intext:","ext:","-","cache:","related:"].forEach(op => {
+    const b = document.createElement("button");
+    b.textContent = op === "-" ? "-exclude" : op;
+    b.addEventListener("click", () => insertOp(op));
+    els.ops.appendChild(b);
+  });
+
+  document.querySelectorAll("[data-ex]").forEach(b =>
+    b.addEventListener("click", () => { els.custom.value = b.dataset.ex; els.custom.focus(); }));
+
+  els.overlay.addEventListener("click", e => { if (e.target === els.overlay) closeModal(); });
+  els["m-close"].addEventListener("click", closeModal);
+  document.addEventListener("keydown", e => e.key === "Escape" && closeModal());
+}
+
+/* ============ MODE ============ */
+function setMode(m) {
+  state.mode = m;
+  document.querySelectorAll("[data-mode]").forEach(b =>
+    b.classList.toggle("active", b.dataset.mode === m));
+  updateMode();
+  renderGrid();
+  if (els.search.value.trim()) renderResults(els.search.value.trim());
+}
+
+function updateMode() {
+  els["domain-wrap"].style.display = state.mode === "sec" ? "" : "none";
+}
+
+/* ============ ENGINES UI ============ */
+function renderEngines() {
+  els.engines.innerHTML = "";
+  Object.entries(ENGINES).forEach(([k, e]) => {
+    const b = document.createElement("button");
+    b.textContent = e.name;
+    b.className = k === state.engine ? "active" : "";
+    b.addEventListener("click", () => { state.engine = k; renderEngines(); });
+    els.engines.appendChild(b);
+  });
+}
+
+/* ============ GRID ============ */
+function renderGrid() {
+  const cats = dorksData.filter(c => c.type === state.mode);
+  els.grid.innerHTML = "";
+  cats.forEach(cat => {
+    const b = document.createElement("button");
+    b.className = "card";
+    b.innerHTML =
+      '<span class="swatch" style="background:' + cat.color + '"></span>' +
+      '<span class="meta"><h3>' + esc(cat.category) + '</h3><span>' + cat.items.length + ' dorks</span></span>' +
+      '<span class="arrow">&rsaquo;</span>';
+    b.addEventListener("click", () => openModal(cat));
+    els.grid.appendChild(b);
+  });
+}
+
+/* ============ GLOBAL SEARCH ============ */
+function renderResults(query) {
+  if (!query || query.length < 2) {
+    els.results.classList.add("hidden");
+    els.results.innerHTML = "";
+    return;
+  }
+  const q = query.toLowerCase();
+  const hits = [];
+  dorksData.forEach(cat => {
+    if (cat.type !== state.mode) return;
+    cat.items.forEach(it => {
+      if (it.label.toLowerCase().includes(q) || it.dork.toLowerCase().includes(q) || cat.category.toLowerCase().includes(q))
+        hits.push({ cat, it });
+    });
+  });
+
+  els.results.classList.remove("hidden");
+  if (!hits.length) { els.results.innerHTML = '<div class="empty">No dorks found.</div>'; return; }
+
+  els.results.innerHTML = '<div class="rhead">' + hits.length + ' result' + (hits.length>1?'s':'') + '</div>';
+  hits.slice(0, 24).forEach(({ cat, it }) => {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML =
+      '<div class="rtop"><span class="tag">' + esc(cat.category) + '</span><span class="rlabel">' + esc(it.label) + '</span></div>' +
+      '<code>' + esc(it.dork) + '</code>' +
+      '<div class="ract"><button class="btn btn-sm btn-primary">Run</button><button class="btn btn-sm btn-ghost">Copy</button></div>';
+    const [run, copy] = row.querySelectorAll("button");
+    run.addEventListener("click", () => launch(build(it.dork), it.label));
+    copy.addEventListener("click", () => copy2(build(it.dork)));
+    els.results.appendChild(row);
+  });
+  if (hits.length > 24) {
+    const p = document.createElement("div");
+    p.className = "rhead";
+    p.style.borderTop = "1px solid var(--border-soft)";
+    p.style.borderBottom = "0";
+    p.textContent = "+ " + (hits.length - 24) + " more — refine your search";
+    els.results.appendChild(p);
+  }
+}
+
+/* ============ MODAL ============ */
+function openModal(cat) {
+  els["m-title"].textContent = cat.category;
+  els["m-sub"].textContent = cat.items.length + " dorks · " + MODES[state.mode].sub;
+  els["m-body"].innerHTML = "";
+  cat.items.forEach((it, i) => {
+    const d = document.createElement("div");
+    d.className = "ditem";
+    d.innerHTML =
+      '<div class="dtop"><span class="num">' + String(i+1).padStart(2,"0") + '</span>' +
+      '<div style="flex:1;min-width:0"><h4>' + esc(it.label) + '</h4><code>' + esc(it.dork) + '</code></div></div>' +
+      '<div class="dact"><button class="btn btn-sm btn-primary">Execute</button>' +
+      '<button class="btn btn-sm btn-ghost">Copy</button>' +
+      '<button class="btn btn-sm btn-ghost">Edit</button></div>';
+    const [exec, copy, edit] = d.querySelectorAll("button");
+    exec.addEventListener("click", () => launch(build(it.dork), it.label));
+    copy.addEventListener("click", () => copy2(build(it.dork)));
+    edit.addEventListener("click", () => { els.custom.value = build(it.dork); closeModal(); els.custom.focus(); setPreview(els.custom.value); });
+    els["m-body"].appendChild(d);
+  });
+  els.overlay.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+function closeModal() { els.overlay.classList.add("hidden"); document.body.style.overflow = ""; }
+
+/* ============ HISTORY ============ */
+function getHistory() { try { return JSON.parse(localStorage.getItem(LS.history) || "[]"); } catch { return []; } }
+function addHistory(query, label) {
+  const h = getHistory().filter(x => x.query !== query);
+  h.unshift({ query, label, t: Date.now() });
+  localStorage.setItem(LS.history, JSON.stringify(h.slice(0, 30)));
+}
+function renderHistory() {
+  const h = getHistory();
+  els.history.innerHTML = "";
+  if (!h.length) { els.history.innerHTML = '<li class="empty">No searches yet.</li>'; return; }
+  h.forEach(e => {
+    const li = document.createElement("li");
+    li.className = "hitem";
+    li.innerHTML =
+      '<div class="htop"><span class="hlabel">' + esc(e.label) + '</span><time>' + fmt(e.t) + '</time></div>' +
+      '<code>' + esc(trunc(e.query, 90)) + '</code>' +
+      '<div class="hact"><button class="btn btn-sm btn-primary">Rerun</button><button class="btn btn-sm btn-ghost">Copy</button></div>';
+    const [rerun, copy] = li.querySelectorAll("button");
+    rerun.addEventListener("click", () => { setPreview(e.query); open2(e.query); });
+    copy.addEventListener("click", () => copy2(e.query));
+    els.history.appendChild(li);
+  });
+}
+
+/* ============ QUERY BUILD ============ */
+function cleanDomain() {
+  return els.target.value.trim().replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "").toLowerCase();
+}
+function build(dork) {
+  const domain = state.mode === "sec" ? cleanDomain() : "";
+  const kw = els.keyword.value.trim();
+  let q = "";
+  if (domain && !dork.includes("site:")) q += "site:" + domain + " ";
+  if (kw) q += '"' + kw + '" ';
+  q += dork;
+  return q.replace(/\s+/g, " ").trim();
+}
+function runBasic() {
+  const domain = state.mode === "sec" ? cleanDomain() : "";
+  const kw = els.keyword.value.trim();
+  if (state.mode === "sec" && !domain && !kw) return toast("Enter a domain or keyword", "warn");
+  if (state.mode === "media" && !kw) return toast("Enter a keyword or topic", "warn");
+  let q = "";
+  if (domain) q += "site:" + domain + " ";
+  if (kw) q += '"' + kw + '"';
+  launch(q.trim(), "Basic search");
+}
+function runCustom() {
+  let q = els.custom.value.trim();
+  if (!q) return toast("Enter a custom dork", "warn");
+  const domain = state.mode === "sec" ? cleanDomain() : "";
+  if (domain && !q.includes("site:")) q = "site:" + domain + " " + q;
+  launch(q.trim(), "Custom dork");
+}
+function launch(q, label) {
+  setPreview(q);
+  open2(q);
+  addHistory(q, label);
+  renderHistory();
+  toast("Opened in " + ENGINES[state.engine].name, "ok");
+}
+function open2(q) {
+  window.open(ENGINES[state.engine].url(q), "_blank", "noopener,noreferrer");
+  const n = (+(localStorage.getItem(LS.count) || 0)) + 1;
+  localStorage.setItem(LS.count, n);
+  refreshCounter();
+}
+
+/* ============ PREVIEW / UTIL ============ */
+function setPreview(q) {
+  els.query.textContent = q || "waiting for input…";
+  els.query.classList.toggle("empty", !q);
+}
+function copyCurrent() {
+  const t = els.query.textContent;
+  if (!t || els.query.classList.contains("empty")) return toast("Nothing to copy", "warn");
+  copy2(t);
+}
+function copy2(t) {
+  navigator.clipboard.writeText(t).then(() => toast("Copied", "ok"), () => toast("Copy failed", "err"));
+}
+function reset() {
+  els.target.value = ""; els.keyword.value = ""; els.custom.value = "";
+  localStorage.removeItem(LS.target);
+  setPreview("");
+  toast("Reset");
+}
+function insertOp(op) {
+  const t = els.custom, s = t.selectionStart, e = t.selectionEnd, v = t.value;
+  t.value = v.slice(0, s) + op + " " + v.slice(e);
+  const p = s + op.length + 1;
+  t.selectionStart = t.selectionEnd = p;
+  t.focus();
+}
+function refreshCounter() { els.counter.textContent = localStorage.getItem(LS.count) || 0; }
+
+function toast(msg, type) {
+  const el = document.createElement("div");
+  el.className = "toast " + (type || "");
+  el.textContent = msg;
+  els.toasts.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("show"));
+  setTimeout(() => { el.classList.remove("show"); setTimeout(() => el.remove(), 250); }, 2600);
+}
+function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function trunc(s, n) { return s.length > n ? s.slice(0, n) + "…" : s; }
+function fmt(t) {
+  try { return new Intl.DateTimeFormat(undefined, { month:"short", day:"numeric", hour:"2-digit", minute:"2-digit" }).format(new Date(t)); }
+  catch { return ""; }
+}
+</script>
+</body>
+</html>
